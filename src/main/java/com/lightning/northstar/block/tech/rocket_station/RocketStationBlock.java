@@ -2,6 +2,7 @@ package com.lightning.northstar.block.tech.rocket_station;
 
 import com.lightning.northstar.content.NorthstarBlockEntityTypes;
 import com.lightning.northstar.content.NorthstarStats;
+import com.lightning.northstar.content.world.NorthstarDimensions;
 import com.lightning.northstar.contraption.rocket.RocketContraption;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -76,6 +77,10 @@ public class RocketStationBlock extends HorizontalDirectionalBlock implements IB
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (level.dimension().equals(NorthstarDimensions.HYPERSPACE)) {
+            return InteractionResult.FAIL;
+        }
+
         return onBlockEntityUse(level, pos, be -> {
             player.awardStat(NorthstarStats.INTERACT_WITH_ROCKET_STATION);
             if (player instanceof ServerPlayer serverPlayer) {

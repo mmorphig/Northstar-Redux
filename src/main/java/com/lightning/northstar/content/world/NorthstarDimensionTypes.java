@@ -19,7 +19,8 @@ public class NorthstarDimensionTypes {
             MARS = key("mars"),
             MERCURY = key("mercury"),
             THE_MOON = key("moon"),
-            VENUS = key("venus");
+            VENUS = key("venus"),
+            HYPERSPACE = key("hyperspace");
 
     public static void bootstrap(BootstrapContext<DimensionType> context) {
         context.register(ORBIT, new DimensionType(
@@ -67,6 +68,12 @@ public class NorthstarDimensionTypes {
                 NorthstarDimensionEffects.VENUS,
                 true,
                 512
+        ));
+
+        context.register(HYPERSPACE, create(
+                NorthstarDimensionEffects.HYPERSPACE,
+                false,
+                384
         ));
     }
 

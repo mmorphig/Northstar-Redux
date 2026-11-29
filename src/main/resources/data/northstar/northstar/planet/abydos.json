@@ -1,0 +1,19 @@
+{
+  "central_body": "northstar:p3x001",
+  "diameter": 12742.0,
+  "orbit": {
+    "type": "northstar:simple",
+    "duration_days": 242,
+    "initial_mean_anomaly_deg": 357.51716,
+    "radius": 2.0
+  },
+  "renderer": "northstar:p3x001/abydos",
+  "required_science": 6.0,
+  "texture": [
+    "northstar:p3x001/abydos",
+    {
+      "speed": 1.0,
+      "texture": "northstar:solar_system/earth_clouds"
+    }
+  ]
+}

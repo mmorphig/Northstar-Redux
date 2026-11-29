@@ -1,0 +1,7 @@
+{
+  "dimension": "sgjourney:abydos",
+  "heat_gradient": 0.8,
+  "heat_intercept": 150.0,
+  "name": "surface",
+  "planet": "northstar:abydos"
+}

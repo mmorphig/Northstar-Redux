@@ -40,7 +40,8 @@ public class NorthstarDimensions {
             MERCURY       = key("mercury"),
             MERCURY_ORBIT = key("mercury_orbit"),
             VENUS         = key("venus"),
-            VENUS_ORBIT   = key("venus_orbit");
+            VENUS_ORBIT   = key("venus_orbit"),
+            HYPERSPACE    = key("hyperspace");
     // @formatter:on
 
     private static ResourceKey<Level> key(String path) {
@@ -56,6 +57,17 @@ public class NorthstarDimensions {
     }
 
     public static void bootstrapDimensions(BootstrapContext<PlanetDimension> context) {
+        context.register(
+                dim(HYPERSPACE),
+                PlanetDimension.builder()
+                        .name("hyperspace")
+                        .dimension(HYPERSPACE)
+                        .noAtmosphere()
+                        .gravity(0)
+                        .temperature(NorthstarTemperature.SPACE)
+                        .build()
+        );
+
         context.register(
                 dim(NorthstarPlanets.EARTH),
                 PlanetDimension.builder()
@@ -171,9 +183,14 @@ public class NorthstarDimensions {
         registerOrbit(context, MARS_ORBIT);
         registerOrbit(context, MERCURY_ORBIT);
         registerOrbit(context, VENUS_ORBIT);
+        registerOrbit(context, HYPERSPACE, NorthstarDimensionTypes.HYPERSPACE);
     }
 
     private static void registerOrbit(BootstrapContext<LevelStem> context, ResourceKey<Level> key) {
+                registerOrbit(context, key, NorthstarDimensionTypes.ORBIT);
+        }
+
+        private static void registerOrbit(BootstrapContext<LevelStem> context, ResourceKey<Level> key, ResourceKey<DimensionType> dimensionType) {
         HolderGetter<DimensionType> dimension = context.lookup(Registries.DIMENSION_TYPE);
         HolderGetter<Biome> biome = context.lookup(Registries.BIOME);
         HolderGetter<NoiseGeneratorSettings> noise = context.lookup(Registries.NOISE_SETTINGS);
@@ -181,7 +198,7 @@ public class NorthstarDimensions {
         context.register(
                 stem(key),
                 new LevelStem(
-                        dimension.getOrThrow(NorthstarDimensionTypes.ORBIT),
+                        dimension.getOrThrow(dimensionType),
                         new NoiseBasedChunkGenerator(
                                 new FixedBiomeSource(biome.getOrThrow(NorthstarBiomes.VOID)),
                                 noise.getOrThrow(NorthstarNoiseGeneratorSettings.VOID)

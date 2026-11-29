@@ -1,0 +1,12 @@
+{
+  "orbit": {
+    "type": "northstar:interstellar",
+    "distance_from_sol_ly": 2000,
+    "longitude_deg": 51.4,
+    "latitude_deg": 0.0
+  },
+  "class": "star",
+  "required_science": -1.0,
+  "diameter": 1391400.0,
+  "renderer": "northstar:p3x001/sun"
+}

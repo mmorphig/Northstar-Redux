@@ -7,3 +7,9 @@ pluginManagement {
         maven("https://maven.parchmentmc.org")
     }
 }
+
+includeBuild("Modern-Industrialization") {
+    dependencySubstitution {
+        substitute(module("aztech:Modern-Industrialization")).using(project(":"))
+    }
+}

@@ -3,6 +3,7 @@ package com.lightning.northstar.contraption.rocket;
 import com.lightning.northstar.block.tech.rocket_station.RocketStationActor;
 import com.lightning.northstar.config.NorthstarConfigs;
 import com.lightning.northstar.content.*;
+import com.lightning.northstar.content.world.NorthstarDimensions;
 import com.lightning.northstar.content.NorthstarTags.NorthstarBlockTags;
 import com.lightning.northstar.content.NorthstarTags.NorthstarEntityTags;
 import com.lightning.northstar.contraption.rocket.packet.RocketSeatsPacket;
@@ -10,6 +11,7 @@ import com.lightning.northstar.contraption.rocket.packet.RocketSyncPacket;
 import com.lightning.northstar.network.packet.ForceContraptionControlPacket;
 import com.lightning.northstar.planet.Planet;
 import com.lightning.northstar.planet.data.PlanetDimension;
+import com.lightning.northstar.planet.data.PlanetProperties;
 import com.lightning.northstar.util.NorthstarLang;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
@@ -107,6 +109,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
     private BlockPos lastControlPos;
     private float landingHeight = Float.NaN;
     private UUID launchingPlayer;
+    private int interstellarTravelTicks;
 
     // Client-side
     @OnlyIn(Dist.CLIENT)
@@ -226,6 +229,19 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 
                             ServerLevel targetLevel = ((ServerLevel) level).getServer().getLevel(contraption.destination.dimKey());
                             if (targetLevel != null) {
+                                Planet originPlanet = level.northstar$planet();
+                                Planet destinationPlanet = targetLevel.northstar$planet();
+                                ServerLevel hyperspace = ((ServerLevel) level).getServer().getLevel(NorthstarDimensions.HYPERSPACE);
+                                if (hyperspace != null && originPlanet != null && destinationPlanet != null &&
+                                    PlanetProperties.isInterstellar(originPlanet, destinationPlanet)) {
+                                    interstellarTravelTicks = Math.max(1, (int) Math.min(Integer.MAX_VALUE,
+                                            Math.ceil(PlanetProperties.interstellarDistanceLightYears(originPlanet, destinationPlanet))));
+                                    transportDelay = 0;
+                                    changeDimension(new DimensionTransition(hyperspace, new Vec3(getX(), 0, getZ()), Vec3.ZERO,
+                                            getYRot(), getXRot(), DimensionTransition.DO_NOTHING));
+                                    break;
+                                }
+
                                 dimensionBelow = targetLevel.northstar$dimension().dimensionBelow();
                                 boolean fromBelow = dimensionBelow != null && dimensionBelow.location().equals(contraption.origin.dim());
 
@@ -248,6 +264,28 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
                     }
                 }
                 case DESCENDING -> {
+                    if (level.dimension().equals(NorthstarDimensions.HYPERSPACE)) {
+                        interstellarTravelTicks = Math.max(0, interstellarTravelTicks - 1);
+                        if (interstellarTravelTicks == 0) {
+                            ServerLevel targetLevel = ((ServerLevel) level).getServer().getLevel(contraption.destination.dimKey());
+                            if (targetLevel != null) {
+                                ResourceKey<Level> dimensionBelow = targetLevel.northstar$dimension().dimensionBelow();
+                                boolean fromBelow = dimensionBelow != null && dimensionBelow.location().equals(contraption.origin.dim());
+                                double height = fromBelow ?
+                                        targetLevel.getMinBuildHeight() - 20 :
+                                        targetLevel.getMaxBuildHeight() + NorthstarConfigs.server().getCombinedTeleportHeight() - 100;
+                                RocketDestination dest = contraption.destination;
+                                BlockPos anchor = dest.pos() != null ?
+                                        getAnchorPosition(dest.pos(), dest.dir()) :
+                                        BlockPos.containing(position());
+                                Vec3 pos = Vec3.atLowerCornerOf(anchor).with(Direction.Axis.Y, height);
+                                transportDelay = TRANSPORT_DELAY_TICKS;
+                                changeDimension(new DimensionTransition(targetLevel, pos, Vec3.ZERO, getYRot(), getXRot(), DimensionTransition.DO_NOTHING));
+                            }
+                        }
+                        break;
+                    }
+
                     transportDelay = Math.max(0, transportDelay - 1);
                     if (transportDelay > 0) {
                         break;
@@ -541,6 +579,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
         compound.putString("Status", status.getSerializedName());
         compound.putInt("Countdown", countdown);
         compound.putInt("TransportDelay", transportDelay);
+        compound.putInt("InterstellarTravelTicks", interstellarTravelTicks);
         compound.putFloat("Velocity", velocity);
         if (lastControlPos != null) compound.put("LastControlPos", NbtUtils.writeBlockPos(lastControlPos));
         if (launchingPlayer != null) compound.putUUID("launchingPlayer", launchingPlayer);
@@ -562,6 +601,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
         status = Objects.requireNonNullElse(LaunchStatus.byName(compound.getString("Status")), LaunchStatus.WAITING);
         countdown = compound.getInt("Countdown");
         transportDelay = compound.getInt("TransportDelay");
+        interstellarTravelTicks = compound.getInt("InterstellarTravelTicks");
         velocity = compound.getFloat("Velocity");
         lastControlPos = NbtUtils.readBlockPos(compound, "LastControlPos").orElse(null);
         launchingPlayer = compound.hasUUID("LaunchingPlayer") ? compound.getUUID("LaunchingPlayer") : null;

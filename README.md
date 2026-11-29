@@ -1,3 +1,17 @@
+# Changes from default:
+
+- Add hyperspace FTL travel with onboard multiblock, currently just a fusion reactor.
+- Add Abydos as a destination with an FTL drive. Currently the required science is unobtainable without commands or nbtedit.
+- New dependencies: 
+    - MI 2.5.12 (mmorphig/Modern-Industrialization)
+    - SGJourney 0.6.54
+
+This fork is not intended to work outside of the minh pack, but it should if you have the deps.
+
+# Special compiling instructions:
+
+Clone mmorphig/Modern-Industrialization to ./ before compiling this project, since I don't feel like doing anything else/more complicated.
+
 # Northstar
 <a href="https://modrinth.com/mod/northstar-redux"><img src="https://img.shields.io/modrinth/dt/northstar-redux?logo=modrinth&style=for-the-badge&label=downloads&color=5ca424&logoColor=5ca424" alt="Modrinth"></a>
 <a href="https://discord.gg/nn96VTzeqj"><img src="https://img.shields.io/discord/1395363398102945822?style=for-the-badge&logo=discord&label=Discord"></a>

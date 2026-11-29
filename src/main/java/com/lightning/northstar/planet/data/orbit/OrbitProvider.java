@@ -22,6 +22,7 @@ public interface OrbitProvider {
     @ApiStatus.Internal
     static void register() {
         OrbitProvider.REGISTRY.register(FixedOrbitProvider.TYPE, FixedOrbitProvider.CODEC);
+        OrbitProvider.REGISTRY.register(InterstellarOrbitProvider.TYPE, InterstellarOrbitProvider.CODEC);
         OrbitProvider.REGISTRY.register(PhysicalOrbitProvider.TYPE, PhysicalOrbitProvider.CODEC);
         OrbitProvider.REGISTRY.register(SimpleOrbitProvider.TYPE, SimpleOrbitProvider.CODEC);
     }

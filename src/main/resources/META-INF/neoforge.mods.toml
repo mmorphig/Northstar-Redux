@@ -48,3 +48,10 @@ type = "required"
 versionRange = "[4.7,5.0)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.northstar]]
+modId = "modern_industrialization"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

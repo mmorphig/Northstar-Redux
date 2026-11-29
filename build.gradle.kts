@@ -49,6 +49,19 @@ sourceSets {
     }
 }
 
+val dataRunSourceSet = sourceSets.create("dataRun") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+
+val datagenMiStub = sourceSets.create("datagenMiStub") {
+    compileClasspath += sourceSets.main.get().compileClasspath
+}
+
+val dataRunRuntimeClasspath = configurations.getByName(dataRunSourceSet.runtimeClasspathConfigurationName)
+dataRunRuntimeClasspath.extendsFrom(configurations.getByName("runtimeClasspath"))
+dataRunRuntimeClasspath.exclude(mapOf("group" to "aztech", "module" to "Modern-Industrialization"))
+
 neoForge {
     version = "21.1.230"
 
@@ -59,6 +72,16 @@ neoForge {
 
     validateAccessTransformers = true
     interfaceInjectionData.from("interfaces.json")
+
+    mods {
+        create("northstar") {
+            sourceSet(sourceSets.main.get())
+            sourceSet(sourceSets["tfmg-ce"])
+        }
+        create("modernIndustrializationDatagenStub") {
+            sourceSet(datagenMiStub)
+        }
+    }
 
     runs {
         configureEach {
@@ -75,6 +98,7 @@ neoForge {
         }
         create("data") {
             data()
+            sourceSet = dataRunSourceSet
             gameDirectory = file("run")
             jvmArgument("-Xmx4G")
             programArguments.addAll(
@@ -88,13 +112,6 @@ neoForge {
             server()
             gameDirectory = file("run-server")
             jvmArgument("-Xmx4G")
-        }
-    }
-
-    mods {
-        create("northstar") {
-            sourceSet(sourceSets.main.get())
-            sourceSet(sourceSets["tfmg-ce"])
         }
     }
 }
@@ -171,7 +188,9 @@ dependencies {
     implementation(libs.rhino)
     implementation(libs.sable)
     implementation(libs.sable.companion)
+    implementation(libs.sgjourney)
     implementation(libs.tfmg)
+    implementation("aztech:Modern-Industrialization:0.0.0-local")
 
     "tfmgCeImplementation"(libs.tfmg.ce)
 

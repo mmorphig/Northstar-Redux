@@ -416,6 +416,16 @@ public class RocketStationScreen extends AbstractSimiContainerScreen<RocketStati
         }
         Component navigator = Component.translatable("northstar.gui.rocket_station.navigator", navigatorStatus);
 
+        Component hyperdriveStatus;
+        if (contraption.hasHyperdrive) {
+            hyperdriveStatus = Component.translatable("northstar.gui.rocket_station.hyperdrive.available").withStyle(ChatFormatting.GREEN);
+        } else if (currentPlanet != null && target != null && target.planet() != null && PlanetProperties.isInterstellar(currentPlanet, target.planet())) {
+            hyperdriveStatus = Component.translatable("northstar.gui.rocket_station.hyperdrive.required").withStyle(ChatFormatting.RED);
+        } else {
+            hyperdriveStatus = Component.translatable("northstar.gui.rocket_station.hyperdrive.optional").withStyle(ChatFormatting.YELLOW);
+        }
+        Component hyperdrive = Component.translatable("northstar.gui.rocket_station.hyperdrive", hyperdriveStatus);
+
         MutableComponent baseStatus;
         if (rocket != null) {
             baseStatus = switch (rocket.getStatus()) {
@@ -429,7 +439,7 @@ public class RocketStationScreen extends AbstractSimiContainerScreen<RocketStati
         }
         Component status = Component.translatable("northstar.gui.rocket_station.status", baseStatus.withStyle(ChatFormatting.GREEN));
 
-        messages = List.of(fuel, computers, heatShielding, thrusters, navigator, status);
+        messages = List.of(fuel, computers, heatShielding, thrusters, navigator, hyperdrive, status);
     }
 
 }

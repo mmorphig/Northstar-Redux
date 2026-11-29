@@ -1,5 +1,6 @@
 package com.lightning.northstar.contraption.rocket;
 
+import aztech.modern_industrialization.machines.blockentities.multiblocks.FusionReactorBlockEntity;
 import com.lightning.northstar.block.simple.InterplanetaryNavigatorBlock;
 import com.lightning.northstar.block.tech.auto_lander.AutoLanderBlock;
 import com.lightning.northstar.block.tech.computer_rack.TargetingComputerRackBlockEntity;
@@ -50,6 +51,7 @@ public class RocketContraption extends TranslatingContraption {
 
     public boolean hasAutoLander;
     public boolean hasInterplanetaryNavigator;
+    public boolean hasHyperdrive;
     public int thrusterCount;
     public int computerCount;
     public float heatShielding;
@@ -100,6 +102,10 @@ public class RocketContraption extends TranslatingContraption {
 
         if (block instanceof InterplanetaryNavigatorBlock) {
             hasInterplanetaryNavigator = true;
+        }
+
+        if (blockEntity instanceof FusionReactorBlockEntity fusionReactor && fusionReactor.isShapeValid()) {
+            hasHyperdrive = true;
         }
 
         if (block instanceof RocketThrusterBlock && thrusterCount != INFINITE_THRUSTERS) {
@@ -192,12 +198,11 @@ public class RocketContraption extends TranslatingContraption {
             Planet planetFrom, PlanetDimension dimensionFrom,
             Planet planetTo, PlanetDimension dimensionTo
     ) {
-        float distance = (float) planetFrom.position.distance(planetTo.position);
-
         ServerConfig config = NorthstarConfigs.server();
         float takeoffFuel = weight * Math.max(dimensionFrom.gravityScale(), 0.05f) * config.takeoffFuelScale.getF();
         float landingFuel = weight * Math.max(dimensionTo.gravityScale(), 0.05f) * config.landingFuelScale.getF();
-        float travelFuel = weight * distance * config.travelFuelScale.getF();
+        float travelFuel = PlanetProperties.isInterstellar(planetFrom, planetTo) ? 0 :
+            weight * (float) planetFrom.position.distance(planetTo.position) * config.travelFuelScale.getF();
 
         return new FuelCost(
                 takeoffFuel,
@@ -228,7 +233,8 @@ public class RocketContraption extends TranslatingContraption {
                (calculateAvailableFuel() >= calculateRequiredFuel(originPlanet, originDimension, destinationPlanet, destinationDimension).total() || infiniteFuel) &&
                (thrusterCount >= calculateRequiredThrusters(Math.max(origin.northstar$gravity(), destination.northstar$gravity()))) &&
                (heatShielding >= calculateRequiredHeatShielding(originDimension, destinationDimension)) &&
-               (hasInterplanetaryNavigator || !PlanetProperties.isInterplanetary(originPlanet, destinationPlanet));
+               (hasInterplanetaryNavigator || !PlanetProperties.isInterplanetary(originPlanet, destinationPlanet)) &&
+               (hasHyperdrive || !PlanetProperties.isInterstellar(originPlanet, destinationPlanet));
     }
 
     @Override

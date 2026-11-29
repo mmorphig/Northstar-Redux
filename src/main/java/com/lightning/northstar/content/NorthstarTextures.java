@@ -11,6 +11,7 @@ public class NorthstarTextures {
             EMPTY             = texture("block/empty"),
             ACID_RAIN         = texture("environment/acid_rain"),
             MARS_DUST         = texture("environment/mars_dust"),
+            HYPERSPACE        = texture("environment/hyperspace"),
             SUN               = texture("planet/solar_system/sun");
 
     /** The dynamic texture for the planet atlas */

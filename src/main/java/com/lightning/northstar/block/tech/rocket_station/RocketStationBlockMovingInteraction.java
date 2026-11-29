@@ -1,6 +1,7 @@
 package com.lightning.northstar.block.tech.rocket_station;
 
 import com.lightning.northstar.content.NorthstarStats;
+import com.lightning.northstar.content.world.NorthstarDimensions;
 import com.lightning.northstar.contraption.rocket.RocketContraption;
 import com.lightning.northstar.contraption.rocket.RocketContraptionEntity;
 import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
@@ -21,6 +22,10 @@ public class RocketStationBlockMovingInteraction extends MovingInteractionBehavi
 
     @Override
     public boolean handlePlayerInteraction(Player player, InteractionHand activeHand, BlockPos localPos, AbstractContraptionEntity entity) {
+        if (entity.level().dimension().equals(NorthstarDimensions.HYPERSPACE)) {
+            return true;
+        }
+
         if (!(entity instanceof RocketContraptionEntity rocket)) {
             return false;
         }

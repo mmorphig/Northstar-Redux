@@ -5,6 +5,7 @@ import com.lightning.northstar.planet.Planet;
 import com.lightning.northstar.planet.data.orbit.OrbitProvider;
 import com.lightning.northstar.planet.data.orbit.SimpleOrbitProvider;
 import com.lightning.northstar.planet.data.render.PlanetSpriteRenderer;
+import com.lightning.northstar.planet.data.render.SystemPlanetRenderer;
 import com.lightning.northstar.util.NorthstarCodecs;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
@@ -86,7 +87,7 @@ public record PlanetProperties(
             Codec.DOUBLE.optionalFieldOf("axial_tilt", 0.0).forGetter(PlanetProperties::obliquity),
             Codec.DOUBLE.optionalFieldOf("axial_precession", 0.0).forGetter(PlanetProperties::axialPrecession),
             Codec.DOUBLE.optionalFieldOf("initial_axial_precession", 0.0).forGetter(PlanetProperties::initialAxialPrecession),
-            PlanetSpriteRenderer.CODEC_OR_INLINE.fieldOf("renderer").forGetter(PlanetProperties::renderer),
+            PlanetSpriteRenderer.CODEC_OR_INLINE.optionalFieldOf("renderer", SystemPlanetRenderer.INSTANCE).forGetter(PlanetProperties::renderer),
             NorthstarCodecs.listOrSingle(TextureLayer.CODEC).optionalFieldOf("texture", List.of()).forGetter(PlanetProperties::texture),
             ComponentSerialization.CODEC.optionalFieldOf("notes").forGetter(planet -> Optional.ofNullable(planet.notes()))
     ).apply(i, PlanetProperties::new));
@@ -100,6 +101,14 @@ public record PlanetProperties(
 
     public static boolean isInterplanetary(Planet origin, Planet dest) {
         return !origin.equals(dest) && !origin.equals(dest.centralBody) && !dest.equals(origin.centralBody);
+    }
+
+    public static boolean isInterstellar(Planet origin, Planet dest) {
+        return !origin.system.root().key.equals(dest.system.root().key);
+    }
+
+    public static double interstellarDistanceLightYears(Planet origin, Planet dest) {
+        return origin.system.root().position.distance(dest.system.root().position) / 63241.07708426628;
     }
 
     public static Builder builder() {

@@ -37,6 +37,7 @@ public interface PlanetSpriteRenderer {
         PlanetSpriteRenderer.REGISTRY.register(NoopPlanetRenderer.TYPE, NoopPlanetRenderer.CODEC);
         PlanetSpriteRenderer.REGISTRY.register(PhasedPlanetRenderer.TYPE, PhasedPlanetRenderer.CODEC);
         PlanetSpriteRenderer.REGISTRY.register(SimplePlanetRenderer.TYPE, SimplePlanetRenderer.CODEC);
+        PlanetSpriteRenderer.REGISTRY.register(SystemPlanetRenderer.TYPE, SystemPlanetRenderer.CODEC);
     }
 
     ResourceLocation type();

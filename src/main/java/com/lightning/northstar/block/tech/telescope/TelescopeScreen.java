@@ -84,10 +84,9 @@ public class TelescopeScreen extends AbstractSimiScreen {
         }
 
         nodes = new ArrayList<>();
-        for (Planet root : NorthstarLevel.CLIENT_TRACKER.getRoots()) {
-            if (!(root.properties.renderer() instanceof NoopPlanetRenderer)) {
-                nodes.add(createPlanetNode(root, null));
-            }
+        Planet systemRoot = currentPlanet.system.root();
+        if (!(systemRoot.properties.renderer() instanceof NoopPlanetRenderer)) {
+            nodes.add(createPlanetNode(systemRoot, null));
         }
 
         minX = Float.POSITIVE_INFINITY;
@@ -393,7 +392,7 @@ public class TelescopeScreen extends AbstractSimiScreen {
         public TelescopeNode(Planet planet, TelescopeNode parent) {
             this.planet = planet;
             this.parent = parent;
-            this.position = new Vector2f((float) planet.position.x, (float) planet.position.z);
+            this.position = new Vector2f();
             this.children = new ArrayList<>();
         }
 

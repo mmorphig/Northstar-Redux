@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="Northstar development datagen placeholder"
+
+[[mods]]
+modId="modern_industrialization"
+version="0.0.0-local"
+displayName="Modern Industrialization Datagen Placeholder"
