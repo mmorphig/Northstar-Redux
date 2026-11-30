@@ -23,4 +23,8 @@ run*/
 *.*~
 src/generated/
 
+#raw image formats
+*.kra
+*.aseprite
+
 Modern-Industrialization

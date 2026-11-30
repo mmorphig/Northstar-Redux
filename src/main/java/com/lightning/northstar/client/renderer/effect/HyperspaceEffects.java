@@ -23,11 +23,12 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 public class HyperspaceEffects extends SpaceEffects {
 
-    private static final int CYLINDER_SEGMENTS = 128;
-    private static final float CYLINDER_RADIUS = 128;
-    private static final float CYLINDER_HALF_HEIGHT = 512;
-    private static final float ROTATION_DEGREES_PER_TICK = 8.0f;
-    private static final VertexBuffer CYLINDER = createCylinder();
+    private static final int CYLINDER_SEGMENTS = 64;
+    private static final float CYLINDER_RADIUS = 256;
+    private static final float CYLINDER_HALF_HEIGHT = 8192;
+    private static final float ROTATION_DEGREES_PER_TICK = 4;
+    private static final VertexBuffer OUTER_CYLINDER = createCylinder();
+    private static final VertexBuffer INNER_CYLINDER = createCylinder();
 
     public HyperspaceEffects() {
         super(false);
@@ -52,14 +53,14 @@ public class HyperspaceEffects extends SpaceEffects {
 
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(rotation));
-        CYLINDER.bind();
-        CYLINDER.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionTexShader());
+        OUTER_CYLINDER.bind();
+        OUTER_CYLINDER.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionTexShader());
         pose.popPose();
 
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(-rotation));
-        CYLINDER.bind();
-        CYLINDER.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionTexShader());
+        INNER_CYLINDER.bind();
+        INNER_CYLINDER.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionTexShader());
         pose.popPose();
 
         VertexBuffer.unbind();
