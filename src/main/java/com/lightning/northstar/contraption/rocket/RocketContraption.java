@@ -1,6 +1,6 @@
 package com.lightning.northstar.contraption.rocket;
 
-import aztech.modern_industrialization.machines.blockentities.multiblocks.FusionReactorBlockEntity;
+import aztech.modern_industrialization.machines.blockentities.multiblocks.HyperdriveBlockEntity;
 import com.lightning.northstar.block.simple.InterplanetaryNavigatorBlock;
 import com.lightning.northstar.block.tech.auto_lander.AutoLanderBlock;
 import com.lightning.northstar.block.tech.computer_rack.TargetingComputerRackBlockEntity;
@@ -104,7 +104,7 @@ public class RocketContraption extends TranslatingContraption {
             hasInterplanetaryNavigator = true;
         }
 
-        if (blockEntity instanceof FusionReactorBlockEntity fusionReactor && fusionReactor.isShapeValid()) {
+        if (blockEntity instanceof HyperdriveBlockEntity hyperdrive && hyperdrive.isShapeValid()) {
             hasHyperdrive = true;
         }
 
