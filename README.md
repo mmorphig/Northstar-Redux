@@ -3,7 +3,7 @@
 - Add hyperspace FTL travel with onboard multiblock, currently just a fusion reactor.
 - Add Abydos as a destination with an FTL drive. Currently the required science is unobtainable without commands or nbtedit.
 - New dependencies: 
-    - MI 2.5.12 (mmorphig/Modern-Industrialization)
+    - MI 2.5.14 (mmorphig/Modern-Industrialization)
     - SGJourney 0.6.54
 
 This fork is not intended to work outside of the minh pack, but it should if you have the deps.
